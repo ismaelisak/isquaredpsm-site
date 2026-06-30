@@ -1,0 +1,208 @@
+---
+title: "Analysis of Nosocomial Infection Control Efficacy in US Hospitals"
+subtitle: "Statistical Analysis Project"
+author: "Ismael Isak"
+date: "(`r format(Sys.time(), '%d %b, %Y')`)"
+output:
+  rmdformats::readthedown:
+    toc_depth: 5
+    self_contained: true
+    thumbnails: false
+    lightbox: true
+    gallery: true
+    highlight: tango
+    css: custom.css
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(knitr)
+library(car)
+library(xtable)
+library(corrplot)
+library(emmeans)
+library(multcomp)
+library(ggpubr)
+```
+
+## Introduction
+
+In the 1970s the Centers for Disease Control conducted a nationwide study of hospitals to assess the current status of hospital based infections. The purpose of the study was to evaluate what hospitals were doing to prevent the spread of infection and whether those steps were helpful [1](#citation).
+
+The project was started out of a concern of whether the steps taken by individual infection control specialists in hospitals were actually reducing infections. This is often an issue in medical research because you cannot "control" for this type of experiment. It would highly unethical and illegal to knowingly infect patients to find out whether or not your steps were effective, and randomly assigning soap to surgeries and a placebo to others is out of the question [2](#citation).
+
+SENIC stands for Study on the Efficacy of Nosocomial Infection Control. It consists of a random sample of 113 hospitals from the original 338 hospitals surveyed. There are 113 rows and 12 columns, 1 for identification and 11 for important variables.
+
+## Packages used
+
+knitr, car, xtable, corrplot, emmeans, multcomp, ggpubr
+
+## Goal
+
+The project aims to investigate the effectiveness of Nosocomial Infection Control programs in reducing hospital-acquired infections in the United States.
+
+## Exploratory Data Analysis
+
+### Description
+Below is a table of the with columns number, name, and a description:
+
+```{r SENIC table, results='asis'}
+senic <- read.csv("data/senic.csv") ## make sure you check your directory and that this file 
+
+## Load description dataset
+senic_description <- read.csv("Data/senic_description.csv")
+
+## Demonstrate data.frame
+senic_description.table <- xtable(senic_description)
+print(senic_description.table, type="html")
+```
+
+### SENIC Data Visualization
+
+Here is the first 6 observations of the senic data:
+
+```{r SENIC, results='asis'}
+senic.table <- xtable(head(senic))
+print(senic.table, type="html")
+```
+
+I have also provided a correlation matrix to see which values are most closely associated:
+
+
+```{r Correlation, results='asis'}
+senic_corr <- senic[-1][-7][-7]
+corr.table <- xtable(cor(senic_corr))
+print(corr.table, type="html")
+```
+
+QQ Plot of infection probability
+
+```{r}
+ggqqplot(senic$infprob)
+```
+
+Here is a correlation matrix using corrplot package:
+```{r Corrplot}
+corrplot(cor(senic_corr), method = 'shade', order = 'AOE', diag = FALSE)
+```
+
+We can see from the data that there are several highly correlated variables. From here we can state our hypothesis and test the data so we can accept or reject the hypothesis.
+
+## ANOVA and Post-hoc Analysis
+
+### Objective
+
+To test whether the mean infection risk is the same in four geographic regions.
+
+### Action
+
+1) Perform one-way ANOVA to compare mean infection risk across regions.
+2) Conduct Tukey's procedure to obtain confidence intervals for pairwise comparisons.
+3) Perform a different pairwise comparison procedure (e.g., Bonferroni or Scheffé).
+
+### Result
+
+1)
+```{r}
+senic$region <- factor(senic$region)
+senic$medschl <- factor(senic$medschl)
+
+model_a <- lm(infprob~region, data = senic)
+
+anova(model_a)
+```
+
+Test whether infection probability is different among regions.
+
+H0: region1=region2=region3=region4
+
+H1: at least one region is different
+
+If F* < F(0.95;3,109) = 3.239 accept H0, otherwise reject H0 and accept H1.
+
+Since F*=2.714 we accept H0, which means that there is no significant difference between the regions at the 95% confidence level.
+
+2)
+```{r}
+comp <- rbind('1' = c(1,0,0,0),
+              '2' = c(0,1,0,0),
+              '3' = c(0,0,1,0),
+              '4' = c(0,0,0,1))
+
+comp_test <- glht(model_a, linfct =  mcp(region=comp))
+comp_tukey <- glht(model_a, linfct = mcp(region="Tukey"))
+
+comp_test
+comp_tukey
+```
+
+This data from Tukey tells us that the only significant difference is among region1 and region 3, since they are the only regions that don't overlap with 0. This is more clear with the following plot.
+
+```{r}
+mean_test <- emmeans(model_a, specs = "region")
+mean_pairs <- pairs(mean_test)
+
+tukey_pairs <- confint(mean_pairs, adjust="Tukey", level=0.95)
+plot(tukey_pairs)
+```
+
+
+3)
+
+We will now perform the same pairwise comparisons using other procedures, Bonferrooni and Scheffe.
+
+Bonferroni:
+
+```{r}
+bonf_pairs <- confint(mean_pairs, adjust="bonferroni", level=0.95)
+bonf_pairs
+```
+
+region1 and region3 are the only significant pairs that don't overlap with 0.
+
+```{r}
+plot(bonf_pairs)
+```
+
+Scheffe:
+
+```{r}
+scheffe_pairs <- confint(mean_pairs, adjust="scheffe", level=0.95)
+scheffe_pairs
+```
+
+region1 and region3 are the only significant pairs that don't overlap with 0.
+
+```{r}
+plot(scheffe_pairs)
+```
+
+### Conclusion
+
+In this analysis, we aimed to assess whether there is a significant difference in infection probability (infprob) among four geographic regions (region1, region2, region3, region4) based on data from the SENIC project. We followed a step-by-step approach, including ANOVA, Tukey's procedure, and alternative pairwise comparison procedures, to draw meaningful conclusions regarding regional differences in infection risk.
+
+**ANOVA**: We initially conducted an analysis of variance (ANOVA) to test the null hypothesis (H0) that there is no significant difference in infection probability across the four geographic regions, versus the alternative hypothesis (H1) that at least one region differs from the others. Our ANOVA test yielded an F-statistic of F* = 2.714. We compared this statistic to the critical F(0.95;3,109) value, which is 3.239. Since F* < F(0.95;3,109), we accept the null hypothesis (H0), indicating that there is no significant difference between the regions at the 95% confidence level.
+
+**Post-hoc Pairwise Comparisons**: To delve further into the differences among the regions, we performed pairwise comparisons using Tukey's procedure, as well as alternative procedures such as Bonferroni and Scheffe. Here are the key findings:
+
+* ***Tukey's Procedure***: After applying Tukey's procedure, we found that the only significant mean comparison was between region1 and region3. All other pairwise comparisons were not significant.
+
+* ***Bonferroni Procedure***: The Bonferroni procedure also indicated that the only significant pairwise comparison was between region1 and region3.
+
+* ***Scheffe Procedure***: The Scheffe procedure yielded results consistent with Tukey and Bonferroni, identifying region1-region3 as the only significant pairwise comparison.
+
+
+## Overall summary and conclusion
+
+Upon comparing the results of different pairwise comparison procedures, we found consistent evidence that the significant difference in infection probability was primarily driven by region1 and region3. This suggests that there may be specific factors or conditions in these regions that lead to varying infection risks compared to the other regions.
+
+In summary, our analysis indicates that while there is no overall significant difference in infection probability among the four geographic regions, a closer look reveals that region1 and region3 exhibit distinct infection risk levels. These findings could have practical implications for healthcare professionals and policymakers interested in improving infection control measures in specific regions.
+
+This analysis serves as a valuable contribution to understanding regional variations in nosocomial infection risk, providing a basis for further investigation and targeted interventions as needed.
+
+
+## Citation
+
+<a id="citation"></a> [1] Haley, R. W., Culver, D. H., White, J. W., Morgan, W. M., Emori, T. G., Munn, V. P., & Hooton, T. M. (1985). The efficacy of infection surveillance and control programs in preventing nosocomial infections in US hospitals. American journal of epidemiology, 121(2), 182–205. https://doi.org/10.1093/oxfordjournals.aje.a113990
+
+[2] THEODORE C. EICKHOFF, GENERAL COMMENTS ON THE STUDY ON THE EFFICACY OF NOSOCOMIAL INFECTION CONTROL (SENIC PROJECT), American Journal of Epidemiology, Volume 111, Issue 5, May 1980, Pages 465–469, https://doi.org/10.1093/oxfordjournals.aje.a112926

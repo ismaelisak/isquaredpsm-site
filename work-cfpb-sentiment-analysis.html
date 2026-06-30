@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Work Sample: Consumer-Complaint Sentiment Analysis, I Squared PSM</title>
+  <meta name="description" content="Academic work sample. Natural-language-processing and sentiment analysis of CFPB consumer-complaint narratives in R.">
+  <meta property="og:title" content="Work Sample: Consumer-Complaint Sentiment Analysis">
+  <meta property="og:description" content="Natural-language-processing and sentiment analysis of CFPB consumer-complaint narratives in R.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://isquaredpsm.com/work-cfpb-sentiment-analysis">
+  <meta property="og:image" content="https://isquaredpsm.com/og-image.png">
+  <link rel="canonical" href="https://isquaredpsm.com/work-cfpb-sentiment-analysis">
+  <link rel="icon" type="image/svg+xml" href="assets/symbol.svg">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <!-- Brand fonts (Alata, Roboto Slab) are self-hosted via styles.css -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a href="index.html" class="brand">
+        <img src="assets/symbol-white.svg" alt="" class="brand-mark">
+        <img src="assets/logo-white.svg" alt="I Squared PSM, LLC" class="brand-word">
+      </a>
+      <nav class="site-nav">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="practice-areas.html">Practice Areas</a>
+        <a href="approach.html">Approach</a>
+        <a href="about.html">About</a>
+        <a href="writing.html">Writing</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <main class="content">
+      <h1>Consumer-Complaint Sentiment Analysis</h1>
+      <p class="byline">Natural-language processing of CFPB complaint narratives in R. Author: Ismael Isak.</p>
+
+      <div class="sample-note">Academic work sample. This analysis uses a public dataset and is not a client engagement. It is provided to illustrate method and reproducibility.</div>
+
+      <div class="dl-row">
+        <a href="work-cfpb-sentiment-analysis.pdf" class="btn btn-primary">Download PDF</a>
+        <a href="https://github.com/ismaelisak/Sentiment-Analysis" rel="noopener" target="_blank" class="btn btn-secondary">Code on GitHub</a>
+        <a href="work-source/sentiment-analysis.Rmd" class="btn btn-secondary">R Markdown source</a>
+      </div>
+
+      <h2>Objective</h2>
+      <p>To turn a large volume of unstructured consumer-complaint text into structured, interpretable measures. The aim is to distill millions of free-text responses into category-level sentiment that a reader can act on, rather than reading complaints one at a time.</p>
+
+      <h2>Data</h2>
+      <p>The Consumer Complaint Database maintained by the Consumer Financial Protection Bureau, focused on credit-reporting-agency complaints. The first 100,000 records were imported, and rows without a consumer narrative were removed before analysis.</p>
+
+      <h2>Method</h2>
+      <p>Text was assembled into a corpus and cleaned: lowercasing, removal of punctuation and numbers, removal of English stopwords, redaction of the masked private fields, and whitespace normalization. A term-document matrix gave word frequencies, which fed a frequency bar plot and word clouds. Sentiment was scored with the NRC lexicon, then aggregated across categories.</p>
+
+      <pre><code>corpus   &lt;- Corpus(VectorSource(iconv(narrative$`Consumer complaint narrative`, to = "utf-8-mac")))
+cleanset &lt;- tm_map(corpus, removeWords, stopwords("english"))
+tdm      &lt;- as.matrix(TermDocumentMatrix(cleanset))
+
+s &lt;- get_nrc_sentiment(content(cleanset))
+barplot(colSums(s), las = 2, main = "Sentiment Scores for Credit Complaints")</code></pre>
+
+      <figure class="fig">Figure. Word-frequency bar plot, word cloud, and NRC sentiment-category totals. The full rendered figures are in the GitHub repository linked above.</figure>
+
+      <h2>Results</h2>
+      <p>Aggregate sentiment skewed positive, with trust the next most common category, followed by negative sentiment. That pattern is consistent with a complaint process in which most submissions received some company response. By volume, the three most frequently named firms were the large credit-reporting agencies, TransUnion, Equifax, and Experian, alongside a long tail of smaller firms.</p>
+
+      <h2>Why this is relevant to litigation</h2>
+      <p>Matters increasingly turn on what large bodies of text or algorithmic output actually show. This sample demonstrates a defensible pipeline for converting unstructured data into measurable, reproducible quantities, with the cleaning and redaction steps documented rather than hidden. The same discipline applies when the text is discovery, the output of a model, or a set of automated decisions.</p>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <img src="assets/logo-white.svg" alt="I Squared PSM, LLC" class="footer-word">
+      <nav class="footer-nav">
+        <a href="services.html">Services</a>
+        <a href="practice-areas.html">Practice Areas</a>
+        <a href="approach.html">Approach</a>
+        <a href="about.html">About</a>
+        <a href="writing.html">Writing</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms and Disclaimer</a>
+      </nav>
+      <p class="footer-legal">I Squared PSM, LLC. Texas. Independent statistical and AI evidence consulting for civil litigation.<br>
+      Contact: <a href="mailto:ismael.isak@isquaredpsm.com">ismael.isak@isquaredpsm.com</a></p>
+    </div>
+  </footer>
+</body>
+</html>

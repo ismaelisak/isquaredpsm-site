@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curriculum Vitae, Ismael Isak, I Squared PSM</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/svg+xml" href="assets/symbol.svg">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    @page { size: letter; margin: 15mm 18mm; }
+    body { font-size: 13.5px; line-height: 1.5; }
+    .cv { max-width: 720px; margin: 0 auto; padding: 14px 24px 24px; }
+    .cv-head { display: flex; align-items: center; gap: 16px; border-bottom: 2px solid var(--primary); padding-bottom: 14px; margin-bottom: 6px; }
+    .cv-head img.sym { height: 44px; width: auto; }
+    .cv-head .name { font-family: "Alata", sans-serif; color: var(--primary); font-size: 1.6rem; line-height: 1.1; }
+    .cv-head .tagline { color: var(--secondary); font-size: 0.9rem; margin-top: 2px; }
+    .cv-contact { font-size: 0.88rem; color: var(--secondary); margin: 9px 0 14px; }
+    .cv-contact a { color: var(--accent); }
+    .cv h2 { font-size: 0.98rem; color: var(--primary); border-bottom: 1px solid var(--rule); padding-bottom: 3px; margin: 15px 0 8px; letter-spacing: 0.02em; text-transform: uppercase; }
+    .cv h2:first-of-type { margin-top: 6px; }
+    .cv p { margin: 0 0 7px; }
+    .cv .row { margin-bottom: 6px; }
+    .cv .row .d { font-weight: 600; color: var(--ink); }
+    .cv .row .m { color: var(--secondary); font-size: 0.92rem; }
+    .cv .note { color: var(--secondary); font-size: 0.88rem; }
+    .cv a { color: var(--accent); }
+    @media print { a { color: var(--ink); text-decoration: none; } }
+  </style>
+</head>
+<body>
+  <div class="cv">
+    <div class="cv-head">
+      <img src="assets/symbol.svg" alt="" class="sym">
+      <div>
+        <div class="name">Ismael Isak</div>
+        <div class="tagline">I Squared PSM, LLC. Litigation statistical and AI evidence consulting.</div>
+      </div>
+    </div>
+    <div class="cv-contact">
+      <a href="mailto:ismael.isak@isquaredpsm.com">ismael.isak@isquaredpsm.com</a> &nbsp;&middot;&nbsp; isquaredpsm.com
+    </div>
+
+    <h2>Profile</h2>
+    <p>Independent statistical consultant for civil litigation. Graduate training in applied statistics with a focus on the methods that govern statistical and AI evidence: regression, causal inference, Bayesian analysis, and statistical computing. Work is built to be reproducible and to meet the Daubert standard and Federal Rule of Civil Procedure 26(a)(2)(B).</p>
+    <p><span class="d">Areas of focus:</span> expert-report review and rebuttal, damages calculation, causal inference, survey and sampling design, and exhibit preparation.</p>
+
+    <h2>Education</h2>
+    <div class="row">
+      <div class="d">M.S. in Statistics, Applied Statistics concentration</div>
+      <div class="m">University of Texas at Dallas, 2023</div>
+    </div>
+    <div class="row">
+      <div class="d">B.S. in Mathematics, minor in Computer Science</div>
+      <div class="m">Texas A&amp;M University-Commerce, 2018</div>
+    </div>
+    <p class="note">Graduate study in mathematical statistics and real analysis at Texas A&amp;M University-Commerce preceded the M.S.</p>
+
+    <h2>Graduate coursework</h2>
+    <p>Regression and advanced statistical methods. Causal inference within the potential-outcomes framework, including instrumental variables, propensity scores, and outcome regression. Bayesian methods and Markov chain Monte Carlo. Probability and stochastic processes. Numerical linear algebra and statistical computing. Programming for data science.</p>
+
+    <h2>Undergraduate coursework</h2>
+    <p>Mathematics: linear algebra, numerical analysis, abstract algebra, complex analysis, advanced probability, mathematical statistics. Computer science: programming, data structures, databases, computer organization, information security.</p>
+
+    <h2>Software</h2>
+    <p>R, SAS, SQL, Python, Excel.</p>
+
+    <h2>Experience</h2>
+    <div class="row">
+      <div class="d">Statistician, federal government</div>
+      <div class="m">2024 to present</div>
+    </div>
+    <p>Large-scale survey data quality and validation. Automation of validation workflows in R. Statistical analysis in R and SAS. Reporting to technical and non-technical stakeholders. Training of analysts.</p>
+    <p class="note">Independent practice. This work is undertaken in a private capacity. Nothing here represents the views of any government agency or of the United States.</p>
+    <div class="row">
+      <div class="d">Teaching Assistant, Mathematics</div>
+      <div class="m">2019 to 2020</div>
+    </div>
+    <p>Taught Calculus I and II. Presented technical material to a general audience and graded coursework.</p>
+
+    <h2>Selected work</h2>
+    <p class="note">Academic and independent analyses using public data. Not client engagements.</p>
+    <p><span class="d">Hospital infection-control analysis (SENIC data).</span> Regression and analysis of variance with Tukey, Bonferroni, and Scheffe comparisons, in R.</p>
+    <p><span class="d">Consumer-complaint sentiment analysis (CFPB data).</span> Natural-language processing and sentiment scoring in R. Code public at github.com/ismaelisak/Sentiment-Analysis.</p>
+
+    <h2>Writing</h2>
+    <p>Articles: medium.com/@Ismaelisak. Essays: afewbutripe.com. Published mathematics writing in The East Texan (2014 to 2016), including a column on Benford's Law and the detection of fabricated data.</p>
+
+    <h2>Languages</h2>
+    <p>Arabic and Somali, advanced.</p>
+  </div>
+</body>
+</html>

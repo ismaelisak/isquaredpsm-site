@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Work Sample: Hospital Infection-Control Analysis, I Squared PSM</title>
+  <meta name="description" content="Academic work sample. Regression and analysis-of-variance study of nosocomial infection risk across US hospitals using the SENIC data, in R.">
+  <meta property="og:title" content="Work Sample: Hospital Infection-Control Analysis">
+  <meta property="og:description" content="Regression and ANOVA study of nosocomial infection risk across US hospitals using the SENIC data, in R.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://isquaredpsm.com/work-senic-infection-control">
+  <meta property="og:image" content="https://isquaredpsm.com/og-image.png">
+  <link rel="canonical" href="https://isquaredpsm.com/work-senic-infection-control">
+  <link rel="icon" type="image/svg+xml" href="assets/symbol.svg">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <!-- Brand fonts (Alata, Roboto Slab) are self-hosted via styles.css -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a href="index.html" class="brand">
+        <img src="assets/symbol-white.svg" alt="" class="brand-mark">
+        <img src="assets/logo-white.svg" alt="I Squared PSM, LLC" class="brand-word">
+      </a>
+      <nav class="site-nav">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="practice-areas.html">Practice Areas</a>
+        <a href="approach.html">Approach</a>
+        <a href="about.html">About</a>
+        <a href="writing.html">Writing</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <main class="content">
+      <h1>Hospital Infection-Control Analysis</h1>
+      <p class="byline">Regression and analysis of variance on the SENIC data. Author: Ismael Isak.</p>
+
+      <div class="sample-note">Academic work sample. This analysis uses a public dataset and is not a client engagement. It is provided to illustrate method and reproducibility.</div>
+
+      <div class="dl-row">
+        <a href="work-senic-infection-control.pdf" class="btn btn-primary">Download PDF</a>
+        <a href="work-source/senic-analysis.Rmd" class="btn btn-secondary">R Markdown source</a>
+        <a href="work-source/senic-r-code.R" class="btn btn-secondary">R code</a>
+      </div>
+
+      <h2>Objective</h2>
+      <p>To investigate the effectiveness of nosocomial infection-control programs in reducing hospital-acquired infections in United States hospitals, and to test whether mean infection risk differs across geographic regions.</p>
+
+      <h2>Data</h2>
+      <p>The Study on the Efficacy of Nosocomial Infection Control (SENIC). The analysis uses a random sample of 113 hospitals drawn from the 338 originally surveyed by the Centers for Disease Control in the 1970s. The data are observational. As the writeup notes, a controlled experiment is neither ethical nor lawful here, because it would require knowingly exposing patients to infection. The analysis is framed accordingly.</p>
+
+      <h2>Method</h2>
+      <p>Exploratory analysis included a correlation matrix and a normal quantile-quantile plot of infection probability. Inference used one-way analysis of variance to compare mean infection risk across four regions, followed by three multiple-comparison procedures for the pairwise contrasts: Tukey, Bonferroni, and Scheffe. Work was done in R using the car, corrplot, emmeans, and multcomp packages.</p>
+
+      <pre><code>senic$region &lt;- factor(senic$region)
+model_a &lt;- lm(infprob ~ region, data = senic)
+anova(model_a)
+
+mean_test  &lt;- emmeans(model_a, specs = "region")
+mean_pairs &lt;- pairs(mean_test)
+tukey_pairs &lt;- confint(mean_pairs, adjust = "Tukey", level = 0.95)</code></pre>
+
+      <figure class="fig">Figure. Correlation matrix (corrplot) and Tukey, Bonferroni, and Scheffe confidence-interval plots for the regional contrasts. Rendered figures are produced by the R Markdown source above.</figure>
+
+      <h2>Results</h2>
+      <p>The one-way ANOVA produced F* = 2.714 against a critical value F(0.95; 3, 109) = 3.239. Because F* is below the critical value, the null hypothesis of equal regional means is not rejected at the 95 percent level. There is no overall significant difference in infection probability across the four regions.</p>
+      <p>The post-hoc comparisons were consistent across all three procedures. Tukey, Bonferroni, and Scheffe each identified region 1 versus region 3 as the only pairwise contrast whose confidence interval excludes zero. The agreement across three different adjustment methods is the point worth noting: it is a check on whether a single flagged difference is an artifact of the method or a stable feature of the data.</p>
+
+      <h2>Why this is relevant to litigation</h2>
+      <p>The matter turns on the same questions a court asks of statistical evidence. The data are observational, so the analysis is careful about what can and cannot be concluded about cause. Multiple comparisons are handled explicitly, which is exactly where opposing reports often go wrong. And every result is reproducible from the data and the code.</p>
+
+      <h2>References</h2>
+      <p>Haley, R. W., et al. (1985). The efficacy of infection surveillance and control programs in preventing nosocomial infections in US hospitals. American Journal of Epidemiology, 121(2), 182 to 205.</p>
+      <p>Eickhoff, T. C. (1980). General comments on the Study on the Efficacy of Nosocomial Infection Control (SENIC Project). American Journal of Epidemiology, 111(5), 465 to 469.</p>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <img src="assets/logo-white.svg" alt="I Squared PSM, LLC" class="footer-word">
+      <nav class="footer-nav">
+        <a href="services.html">Services</a>
+        <a href="practice-areas.html">Practice Areas</a>
+        <a href="approach.html">Approach</a>
+        <a href="about.html">About</a>
+        <a href="writing.html">Writing</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms and Disclaimer</a>
+      </nav>
+      <p class="footer-legal">I Squared PSM, LLC. Texas. Independent statistical and AI evidence consulting for civil litigation.<br>
+      Contact: <a href="mailto:ismael.isak@isquaredpsm.com">ismael.isak@isquaredpsm.com</a></p>
+    </div>
+  </footer>
+</body>
+</html>

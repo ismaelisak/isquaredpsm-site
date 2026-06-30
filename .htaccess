@@ -1,0 +1,20 @@
+# I Squared PSM, LLC - static site config
+# Safe to delete this file if anything misbehaves; the site works without it,
+# but extensionless URLs (e.g. /services) used in canonical/og:url tags will 404.
+
+# Don't show a folder file-listing if an index is missing
+Options -Indexes
+
+# Default page for any folder
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Serve /services from services.html, /about from about.html, etc.
+  # so the canonical URLs in the page <head> resolve correctly.
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}\.html -f
+  RewriteRule ^(.+?)/?$ $1.html [L]
+</IfModule>
